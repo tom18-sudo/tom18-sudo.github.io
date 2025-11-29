@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeu de Correction de Dictées</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .hearts {
+            color: #e74c3c;
+            font-size: 1.5em;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .difficulty-btn {
+            padding: 20px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .difficulty-btn.tres-facile {
+            background: #a8e6cf;
+            color: #1a5e3f;
+        }
+
+        .difficulty-btn.facile {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .difficulty-btn.moyen {
+            background: #f39c12;
+            color: white;
+        }
+
+        .difficulty-btn.difficile {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .difficulty-btn.expert {
+            background: #8e44ad;
+            color: white;
+        }
+
+        .difficulty-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .paper-container {
+            background: linear-gradient(to bottom, 
+                transparent 0px, 
+                transparent 31px, 
+                #e8e8e8 31px, 
+                #e8e8e8 32px,
+                transparent 32px
+            );
+            background-size: 100% 32px;
+            background-position: 0 10px;
+            padding: 40px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 
+                0 0 0 1px #d0d0d0,
+                inset 0 0 20px rgba(0,0,0,0.05),
+                0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            min-height: 300px;
+            background-color: #fafaf8;
+        }
+
+        .paper-container::before {
+            content: '';
+            position: absolute;
+            left: 60px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #ffcccc;
+        }
+
+        .text-content {
+            font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+            font-size: 1.3em;
+            line-height: 32px;
+            color: #2c3e50;
+            padding-left: 20px;
+            letter-spacing: 0.3px;
+        }
+
+        .word {
+            display: inline;
+            cursor: pointer;
+            padding: 0 2px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .word.error {
+            color: #2c3e50;
+        }
+
+        .word.error:hover {
+            color: #e74c3c;
+            text-shadow: 0 0 5px rgba(231, 76, 60, 0.3);
+        }
+
+        .word.found {
+            color: #27ae60;
+            text-decoration: line-through;
+            text-decoration-color: #27ae60;
+            text-decoration-thickness: 2px;
+        }
+
+        .word.wrong {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .progress {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .game-over {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .game-over h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #f39c12;
+            margin: 20px 0;
+        }
+
+        .message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Jeu de Correction de Dictées</h1>
+        
+        <div id="menuScreen">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Score Total</div>
+                    <div class="stat-value" id="totalScore">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Vies</div>
+                    <div class="hearts" id="heartsDisplay">❤️❤️❤️</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Dictées Complétées</div>
+                    <div class="stat-value" id="completedCount">0/20</div>
+                </div>
+            </div>
+
+            <div class="menu">
+                <button class="difficulty-btn tres-facile" onclick="selectDifficulty('tres-facile')">
+                    🌱 Très Facile (5 points par erreur)
+                </button>
+                <button class="difficulty-btn facile" onclick="selectDifficulty('facile')">
+                    🌿 Facile (10 points par erreur)
+                </button>
+                <button class="difficulty-btn moyen" onclick="selectDifficulty('moyen')">
+                    🌟 Moyen (20 points par erreur)
+                </button>
+                <button class="difficulty-btn difficile" onclick="selectDifficulty('difficile')">
+                    🔥 Difficile (30 points par erreur)
+                </button>
+                <button class="difficulty-btn expert" onclick="selectDifficulty('expert')">
+                    💎 Expert (50 points par erreur)
+                </button>
+            </div>
+        </div>
+
+        <div id="gameScreen" class="hidden">
+            <div class="progress" id="progressText"></div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="currentScore">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Vies</div>
+                    <div class="hearts" id="gameHearts">❤️❤️❤️</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Erreurs trouvées</div>
+                    <div class="stat-value"><span id="errorsFound">0</span>/<span id="totalErrors">0</span></div>
+                </div>
+            </div>
+
+            <div id="messageBox"></div>
+
+            <div class="paper-container">
+                <div class="text-content" id="textContainer"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="returnToMenu()">Retour au Menu</button>
+                <button class="btn btn-primary" onclick="nextDictation()" id="nextBtn" style="display:none;">Dictée Suivante</button>
+            </div>
+        </div>
+
+        <div id="gameOverScreen" class="hidden">
+            <div class="game-over">
+                <h2>🎉 Partie Terminée !</h2>
+                <div class="final-score" id="finalScore">0</div>
+                <p style="font-size: 1.2em; margin: 20px 0;">points</p>
+                <p id="gameOverMessage" style="font-size: 1.1em; color: #666; margin: 20px 0;"></p>
+                <button class="btn btn-primary" onclick="restartGame()">Recommencer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sons du jeu
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSuccessSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+            oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+        
+        function playErrorSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        function playCompleteSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+            oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+            oscillator.frequency.setValueAtTime(1046.50, audioContext.currentTime + 0.3);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        const dictations = {
+            'tres-facile': [
+                { text: "Le chat ce promene. Il est content.", errors: ["ce", "promene"] },
+                { text: "Ma maman a acheter des pommes. Elles sont bonne.", errors: ["acheter", "bonne"] },
+                { text: "Les enfants joue dans la cours. Ils sont heureux.", errors: ["joue", "cours"] },
+                { text: "J'ai manger un gateau. C'etait bon.", errors: ["manger", "gateau", "C'etait"] },
+                { text: "Le chien aboye fort. Il protege la maison.", errors: ["aboye", "protege"] },
+            ],
+            facile: [
+                { text: "Le chat ce promene dans le jardin. Il aime beaucoup jouer avec la balle rouge.", errors: ["ce", "promene"] },
+                { text: "Ma maman a acheter des pommes au marcher. Elles sont tres bonnes et juteuses.", errors: ["acheter", "marcher", "tres"] },
+                { text: "Les enfants joue dans la cours de l'ecole. Ils sont content de ce retrouver.", errors: ["joue", "cours", "l'ecole", "content", "ce"] },
+                { text: "J'ai manger un gateau au chocola hier soir. C'etait vraiment delicieux.", errors: ["manger", "gateau", "chocola", "C'etait"] },
+                { text: "Le chien aboye quand il vois un inconue. Il protege bien la maison.", errors: ["aboye", "vois", "inconue", "protege"] },
+            ],
+            moyen: [
+                { text: "Les élèves on terminer leur devoirs avant de partir. Ils peuvent maintenant aller jouer dehors.", errors: ["on", "terminer"] },
+                { text: "Nous somme aller au cinéma hier soir pour voir un film. Le film était très intéressan et captivant.", errors: ["somme", "intéressan"] },
+                { text: "La biblioteque municipale est ouverte tous les jours. On peut y emprunté des livres gratuitement.", errors: ["biblioteque", "emprunté"] },
+                { text: "Mon frere à gagner le match de foot dimanche dernier. Toute l'équipe était tres fiere de lui.", errors: ["frere", "à", "Toute", "tres", "fiere"] },
+                { text: "Les oiseaux chante joyeusement dans les arbres au printemp. C'est un spectacle vraiment merveileux.", errors: ["chante", "printemp", "merveileux"] },
+            ],
+            difficile: [
+                { text: "L'assemblée nationale à voter une loi importante hier après-midi. Les députer on débatu pendant plusieurs heures sans interruption.", errors: ["à", "députer", "on", "débatu"] },
+                { text: "Les scientifiques ont découvert un nouveau fossille préhistorique qui pourrait changé notre compréhension de l'évolution des especes.", errors: ["fossille", "changé", "especes"] },
+                { text: "Malgré les difficultées rencontrer pendant le projet, l'équipe à réussi à mener le travail à bien grace à leur persévérance exceptionnelle.", errors: ["difficultées", "rencontrer", "à", "grace"] },
+                { text: "Les éléves doivent apprendre à différencier les homophones pour éviter les erreurs d'orthographes courantes dans leurs rédactions.", errors: ["éléves", "d'orthographes"] },
+                { text: "Le gouvernement à annoncé de nouvelles mesures économiques importantes qui devrait amélioré la situation financiere difficile du pays.", errors: ["à", "devrait", "amélioré", "financiere"] },
+            ],
+            expert: [
+                { text: "Les archéologues ont mis à jour des vestiges exceptionels qui témoignent de l'existance d'une civilisation jusqu'alors méconue des historiens contemporains.", errors: ["exceptionels", "l'existance", "méconue"] },
+                { text: "Nonobstant les objections soulevées, le comité à décider d'approuver le projet malgré les risques financiers encouru et les contraintes reglementaires.", errors: ["à", "encouru", "reglementaires"] },
+                { text: "La jurisprudence établie par cette décision judiciaire fait désormait référence dans le domaine du droit constitutionel et influence les jugements ultérieurs.", errors: ["désormait", "constitutionel"] },
+                { text: "Les chercheurs on élaborer une hypothèse novatrice concernant les mécanismes moleculaires responsables de la régénération celulaire chez certains organismes.", errors: ["on", "élaborer", "moleculaires", "celulaire"] },
+                { text: "L'analyse epistemologique de cette théorie philosophique révele des contradictions inhérentes qui remet en question sa cohérence logique fondamentale.", errors: ["epistemologique", "révele", "remet"] },
+            ]
+        };
+
+        // Dupliquer pour avoir 20 dictées par difficulté
+        Object.keys(dictations).forEach(difficulty => {
+            const original = [...dictations[difficulty]];
+            while (dictations[difficulty].length < 20) {
+                dictations[difficulty].push(...original.slice(0, Math.min(20 - dictations[difficulty].length, original.length)));
+            }
+        });
+
+        let gameState = {
+            score: 0,
+            lives: 3,
+            currentDifficulty: null,
+            currentDictationIndex: 0,
+            currentDictation: null,
+            errorsFound: 0,
+            completedDictations: 0
+        };
+
+        function selectDifficulty(difficulty) {
+            gameState.currentDifficulty = difficulty;
+            gameState.currentDictationIndex = 0;
+            loadDictation();
+            document.getElementById('menuScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+        }
+
+        function loadDictation() {
+            const dictationsList = dictations[gameState.currentDifficulty];
+            gameState.currentDictation = dictationsList[gameState.currentDictationIndex];
+            gameState.errorsFound = 0;
+
+            const difficultyNames = {
+                'tres-facile': 'TRÈS FACILE',
+                'facile': 'FACILE',
+                'moyen': 'MOYEN',
+                'difficile': 'DIFFICILE',
+                'expert': 'EXPERT'
+            };
+
+            document.getElementById('progressText').textContent = 
+                `Dictée ${gameState.currentDictationIndex + 1}/20 - Niveau: ${difficultyNames[gameState.currentDifficulty]}`;
+            document.getElementById('totalErrors').textContent = gameState.currentDictation.errors.length;
+            document.getElementById('errorsFound').textContent = '0';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('messageBox').innerHTML = '';
+
+            renderText();
+            updateStats();
+        }
+
+        function renderText() {
+            const container = document.getElementById('textContainer');
+            const words = gameState.currentDictation.text.split(' ');
+            
+            container.innerHTML = words.map((word, index) => {
+                const isError = gameState.currentDictation.errors.includes(word.replace(/[.,!?]/g, ''));
+                return `<span class="word ${isError ? 'error' : ''}" data-index="${index}" onclick="checkWord(${index})">${word}</span>`;
+            }).join(' ');
+        }
+
+        function checkWord(index) {
+            const wordElement = document.querySelector(`[data-index="${index}"]`);
+            if (wordElement.classList.contains('found')) return;
+
+            const word = wordElement.textContent.replace(/[.,!?]/g, '');
+            const isError = gameState.currentDictation.errors.includes(word);
+
+            if (isError) {
+                playSuccessSound();
+                wordElement.classList.add('found');
+                wordElement.classList.remove('error');
+                gameState.errorsFound++;
+                
+                const points = {
+                    'tres-facile': 5,
+                    'facile': 10,
+                    'moyen': 20,
+                    'difficile': 30,
+                    'expert': 50
+                }[gameState.currentDifficulty];
+                
+                gameState.score += points;
+                
+                showMessage(`✅ Bravo ! +${points} points`, 'success');
+                document.getElementById('errorsFound').textContent = gameState.errorsFound;
+
+                if (gameState.errorsFound === gameState.currentDictation.errors.length) {
+                    completeDictation();
+                }
+            } else {
+                playErrorSound();
+                wordElement.classList.add('wrong');
+                setTimeout(() => wordElement.classList.remove('wrong'), 500);
+                gameState.lives--;
+                showMessage('❌ Ce n\'est pas une erreur ! -1 vie', 'error');
+
+                if (gameState.lives <= 0) {
+                    gameOver();
+                }
+            }
+
+            updateStats();
+        }
+
+        function showMessage(text, type) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => {
+                messageBox.innerHTML = '';
+            }, 2000);
+        }
+
+        function completeDictation() {
+            playCompleteSound();
+            gameState.completedDictations++;
+            document.getElementById('nextBtn').style.display = 'inline-block';
+            showMessage('🎉 Dictée complétée avec succès !', 'success');
+        }
+
+        function nextDictation() {
+            gameState.currentDictationIndex++;
+            
+            if (gameState.currentDictationIndex >= 20) {
+                gameOver();
+            } else {
+                loadDictation();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('currentScore').textContent = gameState.score;
+            document.getElementById('totalScore').textContent = gameState.score;
+            document.getElementById('completedCount').textContent = `${gameState.completedDictations}/20`;
+            
+            const hearts = '❤️'.repeat(gameState.lives) + '🖤'.repeat(3 - gameState.lives);
+            document.getElementById('gameHearts').textContent = hearts;
+            document.getElementById('heartsDisplay').textContent = hearts;
+        }
+
+        function gameOver() {
+            playCompleteSound();
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = gameState.score;
+            
+            let message = '';
+            if (gameState.completedDictations === 20) {
+                message = '🏆 PARFAIT ! Vous avez complété toutes les dictées !';
+            } else if (gameState.completedDictations >= 15) {
+                message = '⭐ Excellent travail ! Vous maîtrisez très bien l\'orthographe !';
+            } else if (gameState.completedDictations >= 10) {
+                message = '👍 Bon travail ! Continuez à vous entraîner !';
+            } else if (gameState.completedDictations >= 5) {
+                message = '💪 Pas mal ! L\'orthographe s\'améliore avec la pratique !';
+            } else {
+                message = '📚 Continuez vos efforts ! Chaque tentative vous fait progresser !';
+            }
+            
+            document.getElementById('gameOverMessage').textContent = message;
+        }
+
+        function returnToMenu() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('menuScreen').classList.remove('hidden');
+        }
+
+        function restartGame() {
+            gameState = {
+                score: 0,
+                lives: 3,
+                currentDifficulty: null,
+                currentDictationIndex: 0,
+                currentDictation: null,
+                errorsFound: 0,
+                completedDictations: 0
+            };
+            
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('menuScreen').classList.remove('hidden');
+            updateStats();
+        }
+    </script>
+</body>
+</html>
